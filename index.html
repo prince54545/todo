@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Simple To‑Do — Demo</title>
+  <style>
+    :root{--bg:#f6f7fb;--card:#ffffff;--accent:#4f46e5;--muted:#6b7280}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter, system-ui, Arial, sans-serif;background:var(--bg);display:flex;align-items:center;justify-content:center;height:100vh}
+    .card{width:360px;padding:20px;border-radius:12px;background:linear-gradient(180deg,rgba(255,255,255,0.8),var(--card));box-shadow:0 8px 30px rgba(16,24,40,0.08)}
+    h1{font-size:18px;margin:0 0 12px;color:#111827}
+    .input-row{display:flex;gap:8px}
+    input[type=text]{flex:1;padding:10px;border-radius:8px;border:1px solid #e6e9ef;font-size:14px}
+    button{background:var(--accent);color:white;border:none;padding:10px 12px;border-radius:8px;cursor:pointer}
+    ul{list-style:none;padding:0;margin:14px 0 0;max-height:240px;overflow:auto}
+    li{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:8px;margin-bottom:8px;background:#fbfbfd;border:1px solid #eef0ff}
+    .text{flex:1;margin-left:10px;color:#111827}
+    .controls{display:flex;gap:6px}
+    .btn-ghost{background:transparent;border:1px solid #e6e9ef;padding:6px 8px;border-radius:6px;cursor:pointer}
+    .empty{color:var(--muted);font-size:14px;text-align:center;padding:18px}
+    footer{margin-top:12px;font-size:13px;color:var(--muted);text-align:center}
+    @media (max-width:420px){.card{width:92vw}}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h1>Simple To‑Do</h1>
+    <div class="input-row">
+      <input id="taskInput" type="text" placeholder="Add a new task and press Add" />
+      <button id="addBtn">Add</button>
+    </div>
+
+    <ul id="list" aria-live="polite"></ul>
+
+    <div class="empty" id="emptyMsg">No tasks yet — add your first one!</div>
+
+    <footer>
+      Small demo • Built with HTML/CSS/JS
+    </footer>
+  </main>
+
+  <script>
+    const input = document.getElementById('taskInput');
+    const addBtn = document.getElementById('addBtn');
+    const list = document.getElementById('list');
+    const emptyMsg = document.getElementById('emptyMsg');
+
+    function updateEmptyState(){
+      emptyMsg.style.display = list.children.length ? 'none' : 'block';
+    }
+
+    function createItem(text){
+      const li = document.createElement('li');
+
+      const left = document.createElement('div');
+      left.style.display = 'flex';
+      left.style.alignItems = 'center';
+
+      const chk = document.createElement('input');
+      chk.type = 'checkbox';
+      chk.addEventListener('change', ()=>{
+        textEl.style.textDecoration = chk.checked ? 'line-through' : 'none';
+        textEl.style.opacity = chk.checked ? '0.6' : '1';
+      });
+
+      const textEl = document.createElement('div');
+      textEl.className = 'text';
+      textEl.textContent = text;
+
+      left.appendChild(chk);
+      left.appendChild(textEl);
+
+      const controls = document.createElement('div');
+      controls.className = 'controls';
+
+      const editBtn = document.createElement('button');
+      editBtn.className = 'btn-ghost';
+      editBtn.textContent = 'Edit';
+      editBtn.onclick = ()=>{
+        const newText = prompt('Edit task', textEl.textContent);
+        if(newText !== null) textEl.textContent = newText.trim() || textEl.textContent;
+      };
+
+      const delBtn = document.createElement('button');
+      delBtn.className = 'btn-ghost';
+      delBtn.textContent = 'Delete';
+      delBtn.onclick = ()=>{ li.remove(); updateEmptyState(); };
+
+      controls.appendChild(editBtn);
+      controls.appendChild(delBtn);
+
+      li.appendChild(left);
+      li.appendChild(controls);
+
+      return li;
+    }
+
+    function addTask(){
+      const val = input.value.trim();
+      if(!val) return input.focus();
+      const item = createItem(val);
+      list.prepend(item);
+      input.value = '';
+      updateEmptyState();
+    }
+
+    addBtn.addEventListener('click', addTask);
+    input.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') addTask(); });
+
+    // small demo data
+    ['Buy groceries','Study for 1 hour','Push code to GitHub'].forEach(t=>{
+      list.appendChild(createItem(t));
+    });
+    updateEmptyState();
+  </script>
+</body>
+</html>
